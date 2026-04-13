@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCEP Weekly Report - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+        }
+
+        /* HEADER */
+        .header {
+            margin-bottom: 40px;
+            border-bottom: 3px solid #003d82;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #003d82;
+            margin-bottom: 10px;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 40px;
+            color: #666;
+            font-size: 0.95em;
+            flex-wrap: wrap;
+        }
+
+        .header-info div {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-info strong {
+            color: #003d82;
+        }
+
+        /* KPI CARDS */
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, #003d82 0%, #005a9a 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 61, 130, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 61, 130, 0.3);
+        }
+
+        .kpi-card h3 {
+            font-size: 0.9em;
+            font-weight: normal;
+            opacity: 0.9;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .kpi-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .kpi-change {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        /* TABLE SECTION */
+        .table-section h2 {
+            color: #003d82;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #003d82;
+            color: white;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95em;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.3s ease;
+        }
+
+        th:hover {
+            background: #005a9a;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e8e8e8;
+            color: #333;
+        }
+
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #f0f4f8;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            font-weight: 600;
+        }
+
+        .currency {
+            color: #005a9a;
+            font-weight: 500;
+        }
+
+        /* TOOLTIP STYLES */
+        .tooltip-header {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            border-bottom: 1px dotted rgba(255, 255, 255, 0.5);
+        }
+
+        .tooltip-header .tooltiptext {
+            visibility: hidden;
+            width: 220px;
+            background-color: #333;
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 10px 12px;
+            position: absolute;
+            z-index: 1000;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85em;
+            line-height: 1.4;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            white-space: normal;
+        }
+
+        .tooltip-header .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+
+        .tooltip-header:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* KEY INSIGHTS SECTION */
+        .insights-section {
+            margin-top: 40px;
+            padding: 25px;
+            background: #f0f4f8;
+            border-left: 4px solid #003d82;
+            border-radius: 8px;
+        }
+
+        .insights-section h2 {
+            color: #003d82;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .insights-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .insights-section li {
+            margin-bottom: 12px;
+            padding-left: 25px;
+            position: relative;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .insights-section li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #003d82;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        /* FOOTER */
+        .footer {
+            margin-top: 30px;
+            text-align: right;
+            font-size: 0.85em;
+            color: #999;
+            border-top: 1px solid #e8e8e8;
+            padding-top: 20px;
+        }
+
+        /* VALIDATION NOTE */
+        .validation-note {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.80em;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        /* CONTROLS */
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #003d82;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #005a9a;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .header-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .kpi-container {
+                grid-template-columns: 1fr;
+            }
+
+            th, td {
+                padding: 10px 8px;
+                font-size: 0.9em;
+            }
+
+            .kpi-value {
+                font-size: 1.8em;
+            }
+
+            .tooltip-header .tooltiptext {
+                width: 180px;
+                font-size: 0.80em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>CCEP Weekly Report</h1>
+            <div class="header-info">
+                <div>
+                    <strong>Week:</strong>
+                    <span id="week">15</span>
+                </div>
+                <div>
+                    <strong>Date:</strong>
+                    <span id="date">13 de Abril de 2026</span>
+                </div>
+                <div>
+                    <strong>Reporting Frequency:</strong>
+                    <span>Weekly</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="kpi-container">
+            <div class="kpi-card">
+                <h3>Total Statements Sent</h3>
+                <div class="kpi-value" id="totalStatements">2,450</div>
+                <div class="kpi-change">↑ 12% desde la semana anterior</div>
+            </div>
+            <div class="kpi-card">
+                <h3>Total Valid Responses</h3>
+                <div class="kpi-value" id="totalResponses">1,856</div>
+                <div class="kpi-change">↑ 8% desde la semana anterior</div>
+            </div>
+            <div class="kpi-card">
+                <h3>Total Value of In Scope Credits Identified (���)</h3>
+                <div class="kpi-value" id="totalCredits">€2.8M</div>
+                <div class="kpi-change">↑ 15% desde la semana anterior</div>
+            </div>
+        </div>
+
+        <!-- TABLE SECTION -->
+        <div class="table-section">
+            <h2>Reporte Detallado por País</h2>
+            <div class="controls">
+                <button onclick="sortTable(1)">Ordenar por País</button>
+                <button onclick="sortTable(2)">Ordenar por Envíos</button>
+                <button onclick="addCountry()">+ Agregar País</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)">Country</th>
+                            <th onclick="sortTable(1)">Number of Statements Sent</th>
+                            <th onclick="sortTable(2)">Number of Valid Responses</th>
+                            <th onclick="sortTable(3)">Value of In Scope Credits Identified (€)</th>
+                            <th onclick="sortTable(4)">Volume of Credits Identified</th>
+                            <th onclick="sortTable(5)">Value of In Scope Credits Agreed (€)</th>
+                            <th>
+                                <span class="tooltip-header">
+                                    Value of In Scope Credits Cancelled (€)
+                                    <span class="tooltiptext">Includes internal review, supplier rejection or CCEP rejection</span>
+                                </span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- KEY INSIGHTS -->
+        <div class="insights-section">
+            <h2>Key Insights</h2>
+            <ul>
+                <li><strong>Performance</strong>: Francia ha incrementado sus respuestas válidas en un 18%, posicionándose como el mercado con mejor tasa de conversión esta semana. Se recomienda replicar la estrategia utilizada en este territorio en los mercados de menor desempeño.</li>
+                <li><strong>Oportunidades</strong>: El Reino Unido muestra un volumen alto de créditos identificados pero una baja tasa de acuerdo (28%). Se sugiere revisar los términos de negociación y mejorar la comunicación con los stakeholders locales para incrementar la conversión a acuerdos finales.</li>
+            </ul>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <p>Reporte generado automáticamente | Dashboard v1.1 | Próxima actualización: 20 de Abril de 2026</p>
+            <div class="validation-note">
+                Note: Figures are subject to validation.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de ejemplo
+        let reportsData = [
+            {
+                country: "France",
+                statementsent: 850,
+                validresponses: 748,
+                creditsidentified: 950000,
+                volumecredits: 2450,
+                creditsagreed: 825000,
+                creditscancelled: 45000
+            },
+            {
+                country: "United Kingdom",
+                statementsent: 920,
+                validresponses: 704,
+                creditsidentified: 1200000,
+                volumecredits: 3100,
+                creditsagreed: 335000,
+                creditscancelled: 78000
+            },
+            {
+                country: "Germany",
+                statementsent: 680,
+                validresponses: 404,
+                creditsidentified: 650000,
+                volumecredits: 1680,
+                creditsagreed: 520000,
+                creditscancelled: 32000
+            }
+        ];
+
+        let currentSortColumn = -1;
+        let sortAscending = true;
+
+        // Función para inicializar la tabla
+        function initializeTable() {
+            renderTable();
+            updateKPIs();
+            updateHeader();
+        }
+
+        // Renderizar tabla desde datos
+        function renderTable() {
+            const tableBody = document.getElementById("tableBody");
+            tableBody.innerHTML = "";
+
+            reportsData.forEach(row => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><strong>${row.country}</strong></td>
+                    <td>${row.statementsent.toLocaleString()}</td>
+                    <td>${row.validresponses.toLocaleString()}</td>
+                    <td class="currency">€${row.creditsidentified.toLocaleString()}</td>
+                    <td>${row.volumecredits.toLocaleString()}</td>
+                    <td class="currency">€${row.creditsagreed.toLocaleString()}</td>
+                    <td class="currency">€${row.creditscancelled.toLocaleString()}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Actualizar KPIs
+        function updateKPIs() {
+            let totalStmt = 0, totalResp = 0, totalCred = 0;
+
+            reportsData.forEach(row => {
+                totalStmt += row.statementsent;
+                totalResp += row.validresponses;
+                totalCred += row.creditsidentified;
+            });
+
+            document.getElementById("totalStatements").textContent = totalStmt.toLocaleString();
+            document.getElementById("totalResponses").textContent = totalResp.toLocaleString();
+            document.getElementById("totalCredits").textContent = "€" + (totalCred / 1000000).toFixed(1) + "M";
+        }
+
+        // Actualizar fecha y semana
+        function updateHeader() {
+            const today = new Date("2026-04-13");
+            const weekNumber = getWeekNumber(today);
+            document.getElementById("week").textContent = weekNumber;
+            
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById("date").textContent = today.toLocaleDateString('es-ES', options);
+        }
+
+        // Obtener número de semana
+        function getWeekNumber(d) {
+            d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            const diff = d - yearStart;
+            const oneWeek = 1000 * 60 * 60 * 24 * 7;
+            return Math.floor(diff / oneWeek) + 1;
+        }
+
+        // Ordenar tabla
+        function sortTable(columnIndex) {
+            if (currentSortColumn === columnIndex) {
+                sortAscending = !sortAscending;
+            } else {
+                sortAscending = true;
+                currentSortColumn = columnIndex;
+            }
+
+            const keys = ["country", "statementsent", "validresponses", "creditsidentified", "volumecredits", "creditsagreed", "creditscancelled"];
+            const key = keys[columnIndex];
+
+            reportsData.sort((a, b) => {
+                let aVal = a[key];
+                let bVal = b[key];
+
+                if (typeof aVal === 'string') {
+                    aVal = aVal.toLowerCase();
+                    bVal = bVal.toLowerCase();
+                }
+
+                if (sortAscending) {
+                    return aVal > bVal ? 1 : -1;
+                } else {
+                    return aVal < bVal ? 1 : -1;
+                }
+            });
+
+            renderTable();
+        }
+
+        // Agregar nuevo país
+        function addCountry() {
+            const countryName = prompt("Ingresa el nombre del país:");
+            if (!countryName) return;
+
+            const newCountry = {
+                country: countryName,
+                statementsent: Math.floor(Math.random() * 1000) + 500,
+                validresponses: Math.floor(Math.random() * 800) + 300,
+                creditsidentified: Math.floor(Math.random() * 1500000) + 500000,
+                volumecredits: Math.floor(Math.random() * 4000) + 1000,
+                creditsagreed: Math.floor(Math.random() * 1000000) + 300000,
+                creditscancelled: Math.floor(Math.random() * 100000) + 20000
+            };
+
+            reportsData.push(newCountry);
+            renderTable();
+            updateKPIs();
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('DOMContentLoaded', initializeTable);
+    </script>
+</body>
+</html>
