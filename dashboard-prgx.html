@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRGX LATAM - Centro de Servicios Compartidos | Dashboard KPIs</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-dark: #0B1F45;
+            --primary-blue: #1E3A8A;
+            --secondary-purple: #7C3AED;
+            --accent-cyan: #06B6D4;
+            --success-green: #10B981;
+            --warning-yellow: #F59E0B;
+            --danger-red: #EF4444;
+            --bg-light: #F8FAFC;
+            --text-dark: #1E293B;
+            --text-light: #64748B;
+            --border-color: #E2E8F0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* ============ LAYOUT GENERAL ============ */
+        .dashboard-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ============ SIDEBAR ============ */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, #0F2847 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(180deg, var(--primary-dark) 0%, #0D2651 100%);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .logo i {
+            font-size: 28px;
+            color: var(--secondary-purple);
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-subtitle {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.3px;
+            margin-top: 4px;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-left-color: var(--secondary-purple);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(124, 58, 237, 0.2) 0%, transparent 100%);
+            color: white;
+            border-left-color: var(--secondary-purple);
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /* ============ HERO BANNER ============ */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-purple) 100%);
+            color: white;
+            padding: 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-subtitle {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .metric-card-hero {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        /* ============ CONTENT AREA ============ */
+        .content-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        /* ============ FILTROS ============ */
+        .filter-section {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 10px 20px;
+            border: 2px solid var(--border-color);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            color: var(--text-light);
+        }
+
+        .filter-tab:hover {
+            border-color: var(--secondary-purple);
+            color: var(--secondary-purple);
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-purple) 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* ============ KPI CARDS ============ */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-4px);
+        }
+
+        .kpi-card.status-optimo {
+            border-top-color: var(--success-green);
+        }
+
+        .kpi-card.status-meta {
+            border-top-color: var(--accent-cyan);
+        }
+
+        .kpi-card.status-tolerable {
+            border-top-color: var(--warning-yellow);
+        }
+
+        .kpi-card.status-deficiente {
+            border-top-color: var(--danger-red);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .kpi-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .kpi-card.status-optimo .kpi-icon-box {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+        }
+
+        .kpi-card.status-meta .kpi-icon-box {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent-cyan);
+        }
+
+        .kpi-card.status-tolerable .kpi-icon-box {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-yellow);
+        }
+
+        .kpi-card.status-deficiente .kpi-icon-box {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-red);
+        }
+
+        .kpi-delta {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .kpi-delta.positive {
+            color: var(--success-green);
+        }
+
+        .kpi-delta.negative {
+            color: var(--danger-red);
+        }
+
+        .kpi-name {
+            font-size: 12px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .kpi-unit {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .kpi-progress {
+            margin: 16px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .kpi-card.status-optimo .progress-fill {
+            background: linear-gradient(90deg, var(--success-green) 0%, #06D6A0 100%);
+        }
+
+        .kpi-card.status-meta .progress-fill {
+            background: linear-gradient(90deg, var(--accent-cyan) 0%, #0891B2 100%);
+        }
+
+        .kpi-card.status-tolerable .progress-fill {
+            background: linear-gradient(90deg, var(--warning-yellow) 0%, #FBBF24 100%);
+        }
+
+        .kpi-card.status-deficiente .progress-fill {
+            background: linear-gradient(90deg, var(--danger-red) 0%, #F87171 100%);
+        }
+
+        .kpi-thresholds {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+
+        .threshold-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .threshold-label {
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .threshold-value {
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .kpi-proceso {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* ============ GRÁFICOS ============ */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-title i {
+            color: var(--secondary-purple);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* ============ TABLA SEMÁFORO ============ */
+        .table-section {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 40px;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-title i {
+            color: var(--secondary-purple);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .traffic-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .traffic-table thead {
+            background: var(--bg-light);
+        }
+
+        .traffic-table th {
+            padding: 14px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.3px;
+        }
+
+        .traffic-table td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .traffic-table tbody tr:hover {
+            background-color: var(--bg-light);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            width: fit-content;
+        }
+
+        .status-badge.optimo {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-green);
+        }
+
+        .status-badge.meta {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent-cyan);
+        }
+
+        .status-badge.tolerable {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning-yellow);
+        }
+
+        .status-badge.deficiente {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger-red);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-badge.optimo .status-dot {
+            background: var(--success-green);
+        }
+
+        .status-badge.meta .status-dot {
+            background: var(--accent-cyan);
+        }
+
+        .status-badge.tolerable .status-dot {
+            background: var(--warning-yellow);
+        }
+
+        .status-badge.deficiente .status-dot {
+            background: var(--danger-red);
+        }
+
+        /* ============ SECCIÓN VISTAS ============ */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .section-subtitle {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 30px;
+        }
+
+        /* ============ CUMPLIMIENTO GENERAL ============ */
+        .compliance-box {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .compliance-title {
+            font-size: 14px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 12px;
+        }
+
+        .compliance-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 12px;
+        }
+
+        .compliance-label {
+            font-size: 14px;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 400px;
+                transform: translateY(-100%);
+                position: fixed;
+                bottom: auto;
+                top: 0;
+            }
+
+            .sidebar.open {
+                transform: translateY(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .hero-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .content-wrapper {
+                padding: 20px;
+            }
+
+            .hero-banner {
+                padding: 24px 20px;
+            }
+
+            .hero-title {
+                font-size: 24px;
+            }
+        }
+
+        /* ============ SCROLLBAR ============ */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-light);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-purple);
+        }
+
+        /* ============ ANIMACIONES ============ */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .kpi-card {
+            animation: slideInUp 0.5s ease forwards;
+        }
+
+        .kpi-card:nth-child(1) { animation-delay: 0.1s; }
+        .kpi-card:nth-child(2) { animation-delay: 0.2s; }
+        .kpi-card:nth-child(3) { animation-delay: 0.3s; }
+        .kpi-card:nth-child(4) { animation-delay: 0.4s; }
+        .kpi-card:nth-child(5) { animation-delay: 0.5s; }
+        .kpi-card:nth-child(6) { animation-delay: 0.6s; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- ========== SIDEBAR ========== -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <div>
+                        <div class="logo-text">PRGX</div>
+                        <div class="logo-subtitle">Servicios Compartidos</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-nav">
+                <div class="nav-item active" data-view="dashboard-general">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard General</span>
+                </div>
+                <div class="nav-item" data-view="personal">
+                    <i class="fas fa-users"></i>
+                    <span>Personal</span>
+                </div>
+                <div class="nav-item" data-view="reclutamiento">
+                    <i class="fas fa-briefcase"></i>
+                    <span>Reclutamiento</span>
+                </div>
+                <div class="nav-item" data-view="capacitacion">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Capacitación</span>
+                </div>
+                <div class="nav-item" data-view="productividad">
+                    <i class="fas fa-rocket"></i>
+                    <span>Productividad</span>
+                </div>
+                <div class="nav-item" data-view="satisfaccion">
+                    <i class="fas fa-smile"></i>
+                    <span>Satisfacción</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== MAIN CONTENT ========== -->
+        <div class="main-content">
+            <!-- ========== DASHBOARD GENERAL ========== -->
+            <div class="view-section active" id="dashboard-general">
+                <div class="hero-banner">
+                    <div class="hero-content">
+                        <h1 class="hero-title">Dashboard de KPIs</h1>
+                        <p class="hero-subtitle">Centro de Servicios Compartidos LATAM | Monitoreo en Tiempo Real</p>
+                        <div class="hero-metrics">
+                            <div class="metric-card-hero">
+                                <div class="metric-label">Total de KPIs</div>
+                                <div class="metric-value" id="total-kpis">0</div>
+                            </div>
+                            <div class="metric-card-hero">
+                                <div class="metric-label">Procesos Monitoreados</div>
+                                <div class="metric-value" id="total-procesos">5</div>
+                            </div>
+                            <div class="metric-card-hero">
+                                <div class="metric-label">KPIs en Meta/Óptimo</div>
+                                <div class="metric-value" id="kpis-meta">0</div>
+                            </div>
+                            <div class="metric-card-hero">
+                                <div class="metric-label">Cumplimiento Global</div>
+                                <div class="metric-value" id="cumplimiento-global">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-wrapper">
+                    <!-- Filtros por Proceso -->
+                    <div class="filter-section">
+                        <div class="filter-tab active" data-filter="all">
+                            <i class="fas fa-list"></i> Todos los KPIs
+                        </div>
+                        <div class="filter-tab" data-filter="personal">
+                            <i class="fas fa-users"></i> Personal
+                        </div>
+                        <div class="filter-tab" data-filter="reclutamiento">
+                            <i class="fas fa-briefcase"></i> Reclutamiento
+                        </div>
+                        <div class="filter-tab" data-filter="capacitacion">
+                            <i class="fas fa-graduation-cap"></i> Capacitación
+                        </div>
+                        <div class="filter-tab" data-filter="productividad">
+                            <i class="fas fa-rocket"></i> Productividad
+                        </div>
+                        <div class="filter-tab" data-filter="satisfaccion">
+                            <i class="fas fa-smile"></i> Satisfacción
+                        </div>
+                    </div>
+
+                    <!-- Grid de KPI Cards -->
+                    <div class="kpi-grid" id="kpi-grid-general">
+                        <!-- Generado dinámicamente -->
+                    </div>
+
+                    <!-- Gráficos -->
+                    <div class="charts-section">
+                        <div class="chart-card">
+                            <div class="chart-title">
+                                <i class="fas fa-chart-bar"></i>
+                                Productividad por Proceso
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-productivity"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-title">
+                                <i class="fas fa-chart-pie"></i>
+                                Distribución de KPIs por Proceso
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-distribution"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-title">
+                                <i class="fas fa-tachometer-alt"></i>
+                                Cumplimiento Global
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-compliance"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabla Semáforo -->
+                    <div class="table-section">
+                        <div class="table-title">
+                            <i class="fas fa-table"></i>
+                            Tabla Semáforo de KPIs
+                        </div>
+                        <div class="table-responsive">
+                            <table class="traffic-table">
+                                <thead>
+                                    <tr>
+                                        <th>KPI</th>
+                                        <th>Proceso</th>
+                                        <th>Valor Actual</th>
+                                        <th>Meta</th>
+                                        <th>Progreso</th>
+                                        <th>Estado</th>
+                                        <th>Variación</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body-general">
+                                    <!-- Generado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== VISTAS POR PROCESO ========== -->
+            <!-- PERSONAL -->
+            <div class="view-section" id="personal">
+                <div class="hero-banner">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            <span class="section-icon" style="background: rgba(124, 58, 237, 0.2); color: var(--secondary-purple);">
+                                <i class="fas fa-users"></i>
+                            </span>
+                            Gestión de Personal
+                        </h1>
+                        <p class="hero-subtitle">Monitoreo de indicadores de recursos humanos y gestión de personal</p>
+                    </div>
+                </div>
+                <div class="content-wrapper">
+                    <div class="kpi-grid" id="kpi-grid-personal">
+                        <!-- Generado dinámicamente -->
+                    </div>
+                    <div class="charts-section">
+                        <div class="chart-card">
+                            <div class="chart-title">
+                                <i class="fas fa-chart-bar"></i>
+                                Análisis de Personal
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-personal"></canvas>
+                            </div>
+                        </div>
+                        <div class="compliance-box">
+                            <div class="compliance-title">Cumplimiento de Proceso</div>
+                            <div class="compliance-value" id="compliance-personal">0%</div>
+                            <div class="compliance-label">Desempeño General del Proceso</div>
+                        </div>
+                    </div>
+                    <div class="table-section">
+                        <div class="table-title">
+                            <i class="fas fa-table"></i>
+                            KPIs - Personal
+                        </div>
+                        <div class="table-responsive">
+                            <table class="traffic-table">
+                                <thead>
+                                    <tr>
+                                        <th>KPI</th>
+                                        <th>Valor Actual</th>
+                                        <th>Meta</th>
+                                        <th>Óptimo</th>
+                                        <th>Estado</th>
+                                        <th>Variación</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body-personal">
+                                    <!-- Generado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECLUTAMIENTO -->
+            <div class="view-section" id="reclutamiento">
+                <div class="hero-banner">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            <span class="section-icon" style="background: rgba(59, 130, 246, 0.2); color: #3B82F6;">
+                                <i class="fas fa-briefcase"></i>
+                            </span>
+                            Reclutamiento y Selección
+                        </h1>
+                        <p class="hero-subtitle">Indicadores de eficiencia en procesos de selección y contratación</p>
+                    </div>
+                </div>
+                <div class="content-wrapper">
+                    <div class="kpi-grid" id="kpi-grid-reclutamiento">
+                        <!-- Generado dinámicamente -->
+                    </div>
+                    <div class="charts-section">
+                        <div class="chart-card">
+                            <div class="chart-title">
+                                <i class="fas fa-chart-bar"></i>
+                                Análisis de Reclutamiento
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-reclutamiento"></canvas>
+                            </div>
+                        </div>
+                        <div class="compliance-box">
+                            <div class="compliance-title">Cumplimiento de Proceso</div>
+                            <div class="compliance-value" id="compliance-reclutamiento">0%</div>
+                            <div class="compliance-label">Desempeño General del Proceso</div>
+                        </div>
+                    </div>
+                    <div class="table-section">
+                        <div class="table-title">
+                            <i class="fas fa-table"></i>
+                            KPIs - Reclutamiento
+                        </div>
+                        <div class="table-responsive">
+                            <table class="traffic-table">
+                                <thead>
+                                    <tr>
+                                        <th>KPI</th>
+                                        <th>Valor Actual</th>
+                                        <th>Meta</th>
+                                        <th>Óptimo</th>
+                                        <th>Estado</th>
+                                        <th>Variación</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body-reclutamiento">
+                                    <!-- Generado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CAPACITACIÓN -->
+            <div class="view-section" id="capacitacion">
+                <div class="hero-banner">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            <span class="section-icon" style="background: rgba(34, 197, 94, 0.2); color: var(--success-green);">
+                                <i class="fas fa-graduation-cap"></i>
+                            </span>
+                            Capacitación y Desarrollo
+                        </h1>
+                        <p class="hero-subtitle">Indicadores de efectividad en programas de formación y desarrollo</p>
+                    </div>
+                </div>
+                <div class="content-wrapper">
+                    <div class="kpi-grid" id="kpi-grid-capacitacion">
+                        <!-- Generado dinámicamente -->
+                    </div>
+                    <div class="charts-section">
+                        <div class="chart-card">
+                            <div class="chart-title">
+                                <i class="fas fa-chart-bar"></i>
+                                Análisis de Capacitación
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-capacitacion"></canvas>
+                            </div>
+                        </div>
+                        <div class="compliance-box">
+                            <div class="compliance-title">Cumplimiento de Proceso</div>
+                            <div class="compliance-value" id="compliance-capacitacion">0%</div>
+                            <div class="compliance-label">Desempeño General del Proceso</div>
+                        </div>
+                    </div>
+                    <div class="table-section">
+                        <div class="table-title">
+                            <i class="fas fa-table"></i>
+                            KPIs - Capacitación
+                        </div>
+                        <div class="table-responsive">
+                            <table class="traffic-table">
+                                <thead>
+                                    <tr>
+                                        <th>KPI</th>
+                                        <th>Valor Actual</th>
+                                        <th>Meta</th>
+                                        <th>Óptimo</th>
+                                        <th>Estado</th>
+                                        <th>Variación</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body-capacitacion">
+                                    <!-- Generado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUCTIVIDAD -->
+            <div class="view-section" id="productividad">
+                <div class="hero-banner">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            <span class="section-icon" style="background: rgba(236, 72, 153, 0.2); color: #EC4899;">
+                                <i class="fas fa-rocket"></i>
+                            </span>
+                            Productividad Operacional
+                        </h1>
+                        <p class="hero-subtitle">Indicadores de eficiencia y rendimiento operacional</p>
+                    </div>
+                </div>
+                <div class="content-wrapper">
+                    <div class="kpi-grid" id="kpi-grid-productividad">
+                        <!-- Generado dinámicamente -->
+                    </div>
+                    <div class="charts-section">
+                        <div class="chart-card">
+                            <div class="chart-title">
+                                <i class="fas fa-chart-bar"></i>
+                                Análisis de Productividad
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-productividad"></canvas>
+                            </div>
+                        </div>
+                        <div class="compliance-box">
+                            <div class="compliance-title">Cumplimiento de Proceso</div>
+                            <div class="compliance-value" id="compliance-productividad">0%</div>
+                            <div class="compliance-label">Desempeño General del Proceso</div>
+                        </div>
+                    </div>
+                    <div class="table-section">
+                        <div class="table-title">
+                            <i class="fas fa-table"></i>
+                            KPIs - Productividad
+                        </div>
+                        <div class="table-responsive">
+                            <table class="traffic-table">
+                                <thead>
+                                    <tr>
+                                        <th>KPI</th>
+                                        <th>Valor Actual</th>
+                                        <th>Meta</th>
+                                        <th>Óptimo</th>
+                                        <th>Estado</th>
+                                        <th>Variación</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body-productividad">
+                                    <!-- Generado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SATISFACCIÓN -->
+            <div class="view-section" id="satisfaccion">
+                <div class="hero-banner">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            <span class="section-icon" style="background: rgba(245, 158, 11, 0.2); color: var(--warning-yellow);">
+                                <i class="fas fa-smile"></i>
+                            </span>
+                            Satisfacción y Clima Laboral
+                        </h1>
+                        <p class="hero-subtitle">Indicadores de satisfacción de clientes internos y externos</p>
+                    </div>
+                </div>
+                <div class="content-wrapper">
+                    <div class="kpi-grid" id="kpi-grid-satisfaccion">
+                        <!-- Generado dinámicamente -->
+                    </div>
+                    <div class="charts-section">
+                        <div class="chart-card">
+                            <div class="chart-title">
+                                <i class="fas fa-chart-bar"></i>
+                                Análisis de Satisfacción
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-satisfaccion"></canvas>
+                            </div>
+                        </div>
+                        <div class="compliance-box">
+                            <div class="compliance-title">Cumplimiento de Proceso</div>
+                            <div class="compliance-value" id="compliance-satisfaccion">0%</div>
+                            <div class="compliance-label">Desempeño General del Proceso</div>
+                        </div>
+                    </div>
+                    <div class="table-section">
+                        <div class="table-title">
+                            <i class="fas fa-table"></i>
+                            KPIs - Satisfacción
+                        </div>
+                        <div class="table-responsive">
+                            <table class="traffic-table">
+                                <thead>
+                                    <tr>
+                                        <th>KPI</th>
+                                        <th>Valor Actual</th>
+                                        <th>Meta</th>
+                                        <th>Óptimo</th>
+                                        <th>Estado</th>
+                                        <th>Variación</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body-satisfaccion">
+                                    <!-- Generado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== DATA DE KPIs ==========
+        const kpisData = [
+            // PERSONAL
+            {
+                id: 1,
+                nombre: "Rotación de Personal",
+                proceso: "personal",
+                valor: 8.5,
+                unidad: "%",
+                meta: 12,
+                optimo: 8,
+                tolerable: 15,
+                deficiente: 20,
+                estado: "optimo",
+                progreso: 85,
+                delta: -2.3,
+                fuente: "RRHH",
+                icon: "fa-exchange-alt"
+            },
+            {
+                id: 2,
+                nombre: "Satisfacción Laboral",
+                proceso: "personal",
+                valor: 8.2,
+                unidad: "/10",
+                meta: 7.5,
+                optimo: 8,
+                tolerable: 6.5,
+                deficiente: 5,
+                estado: "optimo",
+                progreso: 82,
+                delta: 1.5,
+                fuente: "Encuesta Anual",
+                icon: "fa-smile"
+            },
+            {
+                id: 3,
+                nombre: "Ausentismo",
+                proceso: "personal",
+                valor: 3.2,
+                unidad: "%",
+                meta: 5,
+                optimo: 3,
+                tolerable: 7,
+                deficiente: 10,
+                estado: "optimo",
+                progreso: 80,
+                delta: -0.8,
+                fuente: "Nómina",
+                icon: "fa-calendar"
+            },
+            {
+                id: 4,
+                nombre: "Cumplimiento de Políticas",
+                proceso: "personal",
+                valor: 94,
+                unidad: "%",
+                meta: 90,
+                optimo: 95,
+                tolerable: 85,
+                deficiente: 75,
+                estado: "meta",
+                progreso: 94,
+                delta: 2.1,
+                fuente: "Auditoría",
+                icon: "fa-check-circle"
+            },
+
+            // RECLUTAMIENTO
+            {
+                id: 5,
+                nombre: "Tiempo Promedio de Contratación",
+                proceso: "reclutamiento",
+                valor: 35,
+                unidad: "días",
+                meta: 40,
+                optimo: 30,
+                tolerable: 45,
+                deficiente: 60,
+                estado: "meta",
+                progreso: 75,
+                delta: -5,
+                fuente: "Selección",
+                icon: "fa-clock"
+            },
+            {
+                id: 6,
+                nombre: "Costo por Contratación",
+                proceso: "reclutamiento",
+                valor: 2100,
+                unidad: "USD",
+                meta: 2500,
+                optimo: 2000,
+                tolerable: 3000,
+                deficiente: 3500,
+                estado: "optimo",
+                progreso: 85,
+                delta: -150,
+                fuente: "Finanzas",
+                icon: "fa-dollar-sign"
+            },
+            {
+                id: 7,
+                nombre: "Retención a 12 Meses",
+                proceso: "reclutamiento",
+                valor: 88,
+                unidad: "%",
+                meta: 85,
+                optimo: 90,
+                tolerable: 80,
+                deficiente: 70,
+                estado: "meta",
+                progreso: 88,
+                delta: 3.5,
+                fuente: "RRHH",
+                icon: "fa-users-cog"
+            },
+            {
+                id: 8,
+                nombre: "Tasa de Rechazo Candidatos",
+                proceso: "reclutamiento",
+                valor: 12,
+                unidad: "%",
+                meta: 15,
+                optimo: 10,
+                tolerable: 18,
+                deficiente: 25,
+                estado: "meta",
+                progreso: 78,
+                delta: -1.2,
+                fuente: "Selección",
+                icon: "fa-ban"
+            },
+
+            // CAPACITACIÓN
+            {
+                id: 9,
+                nombre: "Horas de Capacitación per Cápita",
+                proceso: "capacitacion",
+                valor: 42,
+                unidad: "horas/año",
+                meta: 40,
+                optimo: 45,
+                tolerable: 35,
+                deficiente: 25,
+                estado: "meta",
+                progreso: 84,
+                delta: 4.2,
+                fuente: "L&D",
+                icon: "fa-book"
+            },
+            {
+                id: 10,
+                nombre: "Tasa de Certificación",
+                proceso: "capacitacion",
+                valor: 72,
+                unidad: "%",
+                meta: 70,
+                optimo: 80,
+                tolerable: 60,
+                deficiente: 50,
+                estado: "meta",
+                progreso: 72,
+                delta: 5.8,
+                fuente: "L&D",
+                icon: "fa-certificate"
+            },
+            {
+                id: 11,
+                nombre: "Cobertura de Capacitación",
+                proceso: "capacitacion",
+                valor: 91,
+                unidad: "%",
+                meta: 90,
+                optimo: 95,
+                tolerable: 85,
+                deficiente: 75,
+                estado: "meta",
+                progreso: 91,
+                delta: 2.3,
+                fuente: "L&D",
+                icon: "fa-graduation-cap"
+            },
+            {
+                id: 12,
+                nombre: "Satisfacción con Cursos",
+                proceso: "capacitacion",
+                valor: 8.1,
+                unidad: "/10",
+                meta: 7.8,
+                optimo: 8.5,
+                tolerable: 7,
+                deficiente: 6,
+                estado: "meta",
+                progreso: 81,
+                delta: 0.9,
+                fuente: "Encuesta",
+                icon: "fa-star"
+            },
+
+            // PRODUCTIVIDAD
+            {
+                id: 13,
+                nombre: "Productividad Laboral",
+                proceso: "productividad",
+                valor: 87,
+                unidad: "%",
+                meta: 85,
+                optimo: 90,
+                tolerable: 80,
+                deficiente: 70,
+                estado: "meta",
+                progreso: 87,
+                delta: 3.1,
+                fuente: "Operaciones",
+                icon: "fa-chart-line"
+            },
+            {
+                id: 14,
+                nombre: "Volumen de Transacciones Procesadas",
+                proceso: "productividad",
+                valor: 45320,
+                unidad: "transacciones/mes",
+                meta: 43000,
+                optimo: 48000,
+                tolerable: 40000,
+                deficiente: 35000,
+                estado: "meta",
+                progreso: 83,
+                delta: 2145,
+                fuente: "SAP",
+                icon: "fa-exchange-alt"
+            },
+            {
+                id: 15,
+                nombre: "Tiempo Promedio de Proceso",
+                proceso: "productividad",
+                valor: 4.2,
+                unidad: "minutos",
+                meta: 5,
+                optimo: 4,
+                tolerable: 6,
+                deficiente: 8,
+                estado: "meta",
+                progreso: 82,
+                delta: -0.3,
+                fuente: "Operaciones",
+                icon: "fa-stopwatch"
+            },
+            {
+                id: 16,
+                nombre: "Tasa de Error",
+                proceso: "productividad",
+                valor: 0.8,
+                unidad: "%",
+                meta: 1.2,
+                optimo: 0.5,
+                tolerable: 1.5,
+                deficiente: 2,
+                estado: "optimo",
+                progreso: 88,
+                delta: -0.15,
+                fuente: "QA",
+                icon: "fa-exclamation-triangle"
+            },
+
+            // SATISFACCIÓN
+            {
+                id: 17,
+                nombre: "Satisfacción del Cliente Externo",
+                proceso: "satisfaccion",
+                valor: 8.4,
+                unidad: "/10",
+                meta: 8,
+                optimo: 8.5,
+                tolerable: 7.5,
+                deficiente: 6.5,
+                estado: "meta",
+                progreso: 84,
+                delta: 0.8,
+                fuente: "NPS Survey",
+                icon: "fa-handshake"
+            },
+            {
+                id: 18,
+                nombre: "Satisfacción del Cliente Interno",
+                proceso: "satisfaccion",
+                valor: 7.9,
+                unidad: "/10",
+                meta: 7.8,
+                optimo: 8,
+                tolerable: 7.5,
+                deficiente: 7,
+                estado: "meta",
+                progreso: 79,
+                delta: 0.4,
+                fuente: "Encuesta Interna",
+                icon: "fa-users"
+            },
+            {
+                id: 19,
+                nombre: "Tiempo de Respuesta",
+                proceso: "satisfaccion",
+                valor: 1.2,
+                unidad: "horas",
+                meta: 2,
+                optimo: 1,
+                tolerable: 3,
+                deficiente: 4,
+                estado: "meta",
+                progreso: 85,
+                delta: -0.2,
+                fuente: "Ticketing",
+                icon: "fa-phone"
+            },
+            {
+                id: 20,
+                nombre: "Net Promoter Score (NPS)",
+                proceso: "satisfaccion",
+                valor: 65,
+                unidad: "puntos",
+                meta: 60,
+                optimo: 70,
+                tolerable: 50,
+                deficiente: 40,
+                estado: "meta",
+                progreso: 81,
+                delta: 5,
+                fuente: "Encuesta NPS",
+                icon: "fa-award"
+            }
+        ];
+
+        // ========== APLICACIÓN PRINCIPAL ==========
+        class Dashboard {
+            constructor() {
+                this.currentView = 'dashboard-general';
+                this.currentFilter = 'all';
+                this.charts = {};
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.renderDashboard();
+                this.updateHeroMetrics();
+            }
+
+            setupEventListeners() {
+                // Navegación sidebar
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => this.handleNavigation(e));
+                });
+
+                // Filtros
+                document.querySelectorAll('.filter-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => this.handleFilter(e));
+                });
+            }
+
+            handleNavigation(e) {
+                const view = e.currentTarget.getAttribute('data-view');
+                this.currentView = view;
+                this.currentFilter = 'all';
+
+                // Actualizar navbar
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                e.currentTarget.classList.add('active');
+
+                // Mostrar vista
+                document.querySelectorAll('.view-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(view).classList.add('active');
+
+                // Renderizar contenido específico
+                if (view !== 'dashboard-general') {
+                    this.renderProcessView(view);
+                }
+            }
+
+            handleFilter(e) {
+                this.currentFilter = e.currentTarget.getAttribute('data-filter');
+
+                // Actualizar estado activo
+                document.querySelectorAll('.filter-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                e.currentTarget.classList.add('active');
+
+                // Renderizar KPIs filtrados
+                this.renderKPICards('dashboard-general');
+                this.renderTableGeneral();
+                this.updateCharts();
+            }
+
+            updateHeroMetrics() {
+                const totalKPIs = kpisData.length;
+                const kpisEnMeta = kpisData.filter(k => k.estado === 'optimo' || k.estado === 'meta').length;
+                const cumplimiento = Math.round((kpisEnMeta / totalKPIs) * 100);
+
+                document.getElementById('total-kpis').textContent = totalKPIs;
+                document.getElementById('kpis-meta').textContent = kpisEnMeta;
+                document.getElementById('cumplimiento-global').textContent = cumplimiento + '%';
+            }
+
+            renderDashboard() {
+                this.renderKPICards('dashboard-general');
+                this.renderTableGeneral();
+                this.initCharts();
+            }
+
+            renderKPICards(view) {
+                let kpis = [...kpisData];
+
+                // Filtrar por proceso si no es dashboard general o si está filtrado
+                if (view !== 'dashboard-general' && view !== 'all') {
+                    kpis = kpis.filter(k => k.proceso === view);
+                } else if (this.currentFilter !== 'all') {
+                    kpis = kpis.filter(k => k.proceso === this.currentFilter);
+                }
+
+                const gridId = view === 'dashboard-general' ? 'kpi-grid-general' : `kpi-grid-${view}`;
+                const grid = document.getElementById(gridId);
+                if (!grid) return;
+
+                grid.innerHTML = kpis.map(kpi => `
+                    <div class="kpi-card status-${kpi.estado}">
+                        <div class="kpi-header">
+                            <div>
+                                <div class="kpi-name">${kpi.nombre}</div>
+                                <div class="kpi-value">${this.formatValue(kpi.valor)}<span class="kpi-unit"> ${kpi.unidad}</span></div>
+                            </div>
+                            <div class="kpi-delta ${kpi.delta >= 0 ? 'positive' : 'negative'}">
+                                <i class="fas fa-arrow-${kpi.delta >= 0 ? 'up' : 'down'}"></i>
+                                ${Math.abs(kpi.delta)}
+                            </div>
+                        </div>
+
+                        <div class="kpi-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${Math.min(kpi.progreso, 100)}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="kpi-thresholds">
+                            <div class="threshold-item">
+                                <span class="threshold-label">Meta</span>
+                                <span class="threshold-value">${this.formatValue(kpi.meta)}</span>
+                            </div>
+                            <div class="threshold-item">
+                                <span class="threshold-label">Óptimo</span>
+                                <span class="threshold-value">${this.formatValue(kpi.optimo)}</span>
+                            </div>
+                            <div class="threshold-item">
+                                <span class="threshold-label">Tolerable</span>
+                                <span class="threshold-value">${this.formatValue(kpi.tolerable)}</span>
+                            </div>
+                            <div class="threshold-item">
+                                <span class="threshold-label">Deficiente</span>
+                                <span class="threshold-value">${this.formatValue(kpi.deficiente)}</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-proceso">
+                            <i class="fas fa-tag"></i> ${this.formatProcess(kpi.proceso)}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            renderTableGeneral() {
+                let kpis = [...kpisData];
+                if (this.currentFilter !== 'all') {
+                    kpis = kpis.filter(k => k.proceso === this.currentFilter);
+                }
+
+                const tbody = document.getElementById('table-body-general');
+                tbody.innerHTML = kpis.map(kpi => `
+                    <tr>
+                        <td><strong>${kpi.nombre}</strong></td>
+                        <td>${this.formatProcess(kpi.proceso)}</td>
+                        <td>${this.formatValue(kpi.valor)} ${kpi.unidad}</td>
+                        <td>${this.formatValue(kpi.meta)} ${kpi.unidad}</td>
+                        <td>
+                            <div class="progress-bar" style="width: 100%; margin-bottom: 4px;">
+                                <div class="progress-fill" style="width: ${kpi.progreso}%; background: ${this.getStatusColor(kpi.estado)}!important;"></div>
+                            </div>
+                            ${kpi.progreso}%
+                        </td>
+                        <td>${this.renderStatusBadge(kpi.estado)}</td>
+                        <td>
+                            <span class="${kpi.delta >= 0 ? 'positive' : 'negative'}">
+                                <i class="fas fa-arrow-${kpi.delta >= 0 ? 'up' : 'down'}"></i>
+                                ${Math.abs(kpi.delta)}
+                            </span>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            renderProcessView(proceso) {
+                const kpis = kpisData.filter(k => k.proceso === proceso);
+
+                // Render KPI Cards
+                this.renderKPICards(proceso);
+
+                // Render tabla
+                const tableBody = document.getElementById(`table-body-${proceso}`);
+                if (tableBody) {
+                    tableBody.innerHTML = kpis.map(kpi => `
+                        <tr>
+                            <td><strong>${kpi.nombre}</strong></td>
+                            <td>${this.formatValue(kpi.valor)} ${kpi.unidad}</td>
+                            <td>${this.formatValue(kpi.meta)} ${kpi.unidad}</td>
+                            <td>${this.formatValue(kpi.optimo)} ${kpi.unidad}</td>
+                            <td>${this.renderStatusBadge(kpi.estado)}</td>
+                            <td>
+                                <span class="${kpi.delta >= 0 ? 'positive' : 'negative'}">
+                                    <i class="fas fa-arrow-${kpi.delta >= 0 ? 'up' : 'down'}"></i>
+                                    ${Math.abs(kpi.delta)}
+                                </span>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+                // Actualizar compliance
+                const kpisEnMeta = kpis.filter(k => k.estado === 'optimo' || k.estado === 'meta').length;
+                const compliance = Math.round((kpisEnMeta / kpis.length) * 100);
+                const complianceElement = document.getElementById(`compliance-${proceso}`);
+                if (complianceElement) {
+                    complianceElement.textContent = compliance + '%';
+                }
+
+                // Actualizar gráficos del proceso
+                this.initProcessChart(proceso);
+            }
+
+            initCharts() {
+                this.charts = {};
+
+                // Gráfico de Productividad (Bar)
+                const ctxProductivity = document.getElementById('chart-productivity');
+                if (ctxProductivity) {
+                    const procesos = ['Personal', 'Reclutamiento', 'Capacitación', 'Productividad', 'Satisfacción'];
+                    const valores = procesos.map(p => {
+                        const kpisProceso = kpisData.filter(k => k.proceso === p.toLowerCase());
+                        const promedio = kpisProceso.reduce((sum, k) => sum + (k.progreso || 0), 0) / kpisProceso.length;
+                        return Math.round(promedio);
+                    });
+
+                    this.charts.productivity = new Chart(ctxProductivity, {
+                        type: 'bar',
+                        data: {
+                            labels: procesos,
+                            datasets: [{
+                                label: 'Cumplimiento (%)',
+                                data: valores,
+                                backgroundColor: [
+                                    'rgba(124, 58, 237, 0.7)',
+                                    'rgba(59, 130, 246, 0.7)',
+                                    'rgba(34, 197, 94, 0.7)',
+                                    'rgba(236, 72, 153, 0.7)',
+                                    'rgba(245, 158, 11, 0.7)'
+                                ],
+                                borderColor: [
+                                    '#7C3AED',
+                                    '#3B82F6',
+                                    '#22C55E',
+                                    '#EC4899',
+                                    '#F59E0B'
+                                ],
+                                borderWidth: 2,
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    grid: { drawBorder: false, color: '#E2E8F0' }
+                                },
+                                x: {
+                                    grid: { display: false }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Gráfico de Distribución (Donut)
+                const ctxDistribution = document.getElementById('chart-distribution');
+                if (ctxDistribution) {
+                    const procesos = ['Personal', 'Reclutamiento', 'Capacitación', 'Productividad', 'Satisfacción'];
+                    const cantidad = procesos.map(p => kpisData.filter(k => k.proceso === p.toLowerCase()).length);
+
+                    this.charts.distribution = new Chart(ctxDistribution, {
+                        type: 'doughnut',
+                        data: {
+                            labels: procesos,
+                            datasets: [{
+                                data: cantidad,
+                                backgroundColor: [
+                                    '#7C3AED',
+                                    '#3B82F6',
+                                    '#22C55E',
+                                    '#EC4899',
+                                    '#F59E0B'
+                                ],
+                                borderColor: '#fff',
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Gráfico de Cumplimiento Global (Gauge)
+                const ctxCompliance = document.getElementById('chart-compliance');
+                if (ctxCompliance) {
+                    const kpisEnMeta = kpisData.filter(k => k.estado === 'optimo' || k.estado === 'meta').length;
+                    const cumplimiento = Math.round((kpisEnMeta / kpisData.length) * 100);
+
+                    this.charts.compliance = new Chart(ctxCompliance, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Cumplido', 'Por Mejorar'],
+                            datasets: [{
+                                data: [cumplimiento, 100 - cumplimiento],
+                                backgroundColor: ['#10B981', '#FEE2E2'],
+                                borderColor: '#fff',
+                                borderWidth: 3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom' },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return context.label + ': ' + context.parsed + '%';
+                                        }
+                                    }
+                                }
+                            },
+                            cutout: '75%'
+                        }
+                    });
+                }
+            }
+
+            initProcessChart(proceso) {
+                const kpis = kpisData.filter(k => k.proceso === proceso);
+                const chartId = `chart-${proceso}`;
+                const ctxElement = document.getElementById(chartId);
+
+                if (!ctxElement) return;
+
+                // Destruir gráfico anterior
+                if (this.charts[chartId]) {
+                    this.charts[chartId].destroy();
+                }
+
+                this.charts[chartId] = new Chart(ctxElement, {
+                    type: 'bar',
+                    data: {
+                        labels: kpis.map(k => k.nombre),
+                        datasets: [{
+                            label: 'Progreso (%)',
+                            data: kpis.map(k => k.progreso),
+                            backgroundColor: kpis.map(k => {
+                                const color = this.getStatusColor(k.estado);
+                                return color + '99';
+                            }),
+                            borderColor: kpis.map(k => this.getStatusColor(k.estado)),
+                            borderWidth: 2,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                max: 100,
+                                grid: { drawBorder: false, color: '#E2E8F0' }
+                            },
+                            y: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            updateCharts() {
+                // Actualizar gráfico general si es necesario
+                if (this.charts.productivity) {
+                    const procesos = ['Personal', 'Reclutamiento', 'Capacitación', 'Productividad', 'Satisfacción'];
+                    let kpis = kpisData;
+                    if (this.currentFilter !== 'all') {
+                        kpis = kpisData.filter(k => k.proceso === this.currentFilter);
+                    }
+
+                    const valores = procesos.map(p => {
+                        const kpisProceso = kpis.filter(k => k.proceso === p.toLowerCase());
+                        if (kpisProceso.length === 0) return 0;
+                        const promedio = kpisProceso.reduce((sum, k) => sum + (k.progreso || 0), 0) / kpisProceso.length;
+                        return Math.round(promedio);
+                    });
+
+                    this.charts.productivity.data.datasets[0].data = valores;
+                    this.charts.productivity.update();
+                }
+            }
+
+            renderStatusBadge(estado) {
+                const badges = {
+                    optimo: '<span class="status-badge optimo"><span class="status-dot"></span> Óptimo</span>',
+                    meta: '<span class="status-badge meta"><span class="status-dot"></span> En Meta</span>',
+                    tolerable: '<span class="status-badge tolerable"><span class="status-dot"></span> Tolerable</span>',
+                    deficiente: '<span class="status-badge deficiente"><span class="status-dot"></span> Deficiente</span>'
+                };
+                return badges[estado] || '';
+            }
+
+            getStatusColor(estado) {
+                const colors = {
+                    optimo: '#10B981',
+                    meta: '#06B6D4',
+                    tolerable: '#F59E0B',
+                    deficiente: '#EF4444'
+                };
+                return colors[estado] || '#999';
+            }
+
+            formatValue(value) {
+                if (typeof value === 'number') {
+                    if (value >= 1000) {
+                        return (value / 1000).toFixed(1) + 'K';
+                    }
+                    return value.toFixed(1);
+                }
+                return value;
+            }
+
+            formatProcess(proceso) {
+                const names = {
+                    personal: 'Personal',
+                    reclutamiento: 'Reclutamiento',
+                    capacitacion: 'Capacitación',
+                    productividad: 'Productividad',
+                    satisfaccion: 'Satisfacción'
+                };
+                return names[proceso] || proceso;
+            }
+        }
+
+        // ========== INICIAR DASHBOARD ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            new Dashboard();
+        });
+    </script>
+</body>
+</html>
